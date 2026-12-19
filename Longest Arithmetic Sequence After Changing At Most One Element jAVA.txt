@@ -1,0 +1,62 @@
+class Solution {
+public:
+    int longestArithmetic(vector<int>& nums) {
+        int n = nums.size();
+        int m = n - 1;
+
+        vector<long long> d(m);
+
+        for (int i = 0; i < m; i++) {
+            d[i] = (long long)nums[i + 1] - nums[i];
+        }
+
+        vector<int> left(m, 1), right(m, 1);
+
+        // Consecutive equal differences from left
+        for (int i = 1; i < m; i++) {
+            if (d[i] == d[i - 1])
+                left[i] = left[i - 1] + 1;
+        }
+
+        // Consecutive equal differences from right
+        for (int i = m - 2; i >= 0; i--) {
+            if (d[i] == d[i + 1])
+                right[i] = right[i + 1] + 1;
+        }
+
+        int ans = *max_element(left.begin(), left.end()) + 1;
+
+        for (int i = 0; i < n; i++) {
+            int l = 0, r = 0;
+
+            // Extend from left
+            if (i >= 2)
+                l = left[i - 2];
+
+            // Extend from right
+            if (i + 1 < m)
+                r = right[i + 1];
+
+            ans = max(ans, max(l + 2, r + 2));
+
+            // Join both sides by replacing nums[i]
+            if (i > 0 && i < n - 1) {
+                long long sum = (long long)nums[i - 1] + nums[i + 1];
+
+                if (sum % 2 == 0) {
+                    long long diff = (nums[i + 1] - nums[i - 1]) / 2;
+
+                    l = (i >= 2 && d[i - 2] == diff)
+                        ? left[i - 2] : 0;
+
+                    r = (i + 1 < m && d[i + 1] == diff)
+                        ? right[i + 1] : 0;
+
+                    ans = max(ans, l + r + 3);
+                }
+            }
+        }
+
+        return min(ans, n);
+    }
+};
